@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10B981">
+  <title>Uang Ku — Keuangan Keluarga</title>
+  <meta name="description" content="Catat pemasukan, pengeluaran, tabungan, hutang, dan target keuangan keluarga.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Uang Ku">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>try{var t=localStorage.getItem('uangku_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Splash: tampil sampai cache lokal / data server siap -->
+  <div id="boot" class="boot" role="status" aria-live="polite">
+    <div class="logo">
+      <div class="logo-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></div>
+      <b style="font:800 22px var(--f-head);color:var(--primary-ink)">Uang Ku</b>
+      <div class="spinner" aria-hidden="true"></div>
+      <span class="muted small">Menyiapkan keuangan keluarga…</span>
+    </div>
+  </div>
+
+  <!-- Login Email + PIN -->
+  <div id="login" class="login" hidden>
+    <div class="card">
+      <div class="brand-l">
+        <div class="logo-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></div>
+        <b style="font:800 22px var(--f-head);color:var(--primary-ink)">Uang Ku</b>
+        <span class="muted small">Masuk untuk membuka keuangan keluarga</span>
+      </div>
+      <form id="loginForm" novalidate>
+        <div class="field"><label for="lgEmail">Email</label><input class="input" id="lgEmail" type="email" inputmode="email" autocomplete="username" placeholder="nama@gmail.com" required></div>
+        <div class="field"><label for="lgPin">PIN (6 angka)</label><input class="input pin" id="lgPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" placeholder="••••••" required></div>
+        <div class="err" id="lgErr" role="alert"></div>
+        <button class="btn btn-primary sm-full" id="lgBtn" type="submit">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Gerbang: akses ditolak / belum setup / galat fatal -->
+  <div id="gate" class="gate" hidden>
+    <div class="card"><div id="gateBody"></div></div>
+  </div>
+
+  <div id="app" class="app" hidden>
+    <aside id="sidebar" class="sidebar" aria-label="Menu utama">
+      <div class="brand">
+        <div class="logo-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></div>
+        <div><b>Uang Ku</b><small>Keuangan Pasangan</small></div>
+      </div>
+      <nav id="nav" class="nav"></nav>
+      <div class="side-foot" id="sideFoot"></div>
+    </aside>
+    <div id="scrim" class="scrim"></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="btn btn-ghost btn-icon menu-btn" data-act="menu" aria-label="Buka menu"><span data-ico="menu"></span></button>
+        <button class="chip hide-m" id="familyChip" tabindex="-1" aria-label="Keluarga"></button>
+        <span class="chip static" id="syncChip" role="status"><i class="dot"></i><span>Memuat…</span></span>
+        <span class="sp"></span>
+        <button class="btn btn-primary hide-m" data-act="trx-baru"><span data-ico="plusc"></span>Catat Transaksi</button>
+        <button class="btn btn-ghost btn-icon" data-act="tema" aria-label="Ganti tema terang/gelap"><span data-ico="moon" id="themeIco"></span></button>
+        <button class="btn btn-ghost btn-icon" data-act="bell" aria-label="Pengingat"><span data-ico="bell"></span></button>
+        <div class="userchip" id="userChip"></div>
+      </header>
+
+      <main id="content">
+        <section class="page" id="page-dashboard"></section>
+        <section class="page" id="page-transaksi"></section>
+        <section class="page" id="page-tabungan"></section>
+        <section class="page" id="page-hutang"></section>
+        <section class="page" id="page-target"></section>
+        <section class="page" id="page-laporan"></section>
+        <section class="page" id="page-pengaturan"></section>
+      </main>
+    </div>
+
+    <nav id="bottomnav" class="bottomnav" aria-label="Navigasi cepat"></nav>
+  </div>
+
+  <div id="popRoot"></div>
+  <div id="modalRoot"></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin="anonymous" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/1-core.js" defer></script>
+  <script src="js/2-calc.js" defer></script>
+  <script src="js/3-views-a.js" defer></script>
+  <script src="js/4-views-b.js" defer></script>
+  <script src="js/5-views-c.js" defer></script>
+  <script src="js/6-forms.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/7-main.js" defer></script>
+  <script src="js/pwa.js" defer></script>
+</body>
+</html>
