@@ -258,11 +258,11 @@ function detailPos(id) {
 function formHutang(id) {
   const h = id ? S.d.hutang.find(x => x.ID === id) : null;
   bukaForm({ judul: h ? 'Ubah Data' : 'Catat Kewajiban / Piutang', sub: 'KPR, kartu kredit, cicilan, atau uang yang dipinjamkan.', ikon: 'swap', tombol: 'Simpan',
-    nilai: h || { Jenis: 'Hutang', PJ: (S.user && S.user.Posisi) || 'Bersama', Tenor: 0, CicilanAwal: 0 },
+    nilai: h || { Jenis: 'Hutang', PJ: (S.user && S.user.Posisi) || 'Bersama', Tenor: 0, CicilanAwal: 0, TanggalHutang: todayStr() },
     fields: [{ k: 'Jenis', l: 'Jenis', t: 'pills', full: true, disabled: !!h, opts: [{ v: 'Hutang', l: 'Hutang (kewajiban kita)' }, { v: 'Piutang', l: 'Piutang (dipinjamkan)' }] },
       { k: 'Nama', l: 'Nama', req: true, full: true, ph: 'mis. KPR Rumah (Bank Syariah)', max: 80 }, { k: 'Pihak', l: 'Pihak terkait', ph: 'Bank / nama orang', max: 80 },
       { k: 'Total', l: 'Total pokok', t: 'money', req: true }, { k: 'Cicilan', l: 'Cicilan / angsuran per bulan', t: 'money' }, { k: 'Tenor', l: 'Tenor (bulan)', t: 'number' },
-      { k: 'JatuhTempo', l: 'Jatuh tempo berikutnya', t: 'date' }, { k: 'DibayarAwal', l: 'Sudah dibayar sebelum pakai aplikasi', t: 'money', hint: 'Isi bila cicilan sudah berjalan.' }, { k: 'CicilanAwal', l: 'Sudah cicilan ke-', t: 'number' },
+      { k: 'TanggalHutang', l: 'Tanggal hutang / piutang', t: 'date', hint: 'Tanggal hutang atau piutang ini dimulai (pinjaman diambil/diberikan).' }, { k: 'JatuhTempo', l: 'Jatuh tempo berikutnya', t: 'date' }, { k: 'DibayarAwal', l: 'Sudah dibayar sebelum pakai aplikasi', t: 'money', hint: 'Isi bila cicilan sudah berjalan.' }, { k: 'CicilanAwal', l: 'Sudah cicilan ke-', t: 'number' },
       { k: 'PJ', l: 'Penanggung jawab', t: 'pills', full: true, opts: [{ v: 'Suami', l: 'Suami', c: 'husband' }, { v: 'Istri', l: 'Istri', c: 'wife' }, { v: 'Bersama', l: 'Bersama' }] }, { k: 'Catatan', l: 'Catatan', full: true, max: 200 }],
     onSubmit: v => {
       const obj = Object.assign({}, h || { ID: uid(), Aktif: true }, v);
@@ -295,7 +295,7 @@ function detailHutang(id) {
   const i = hutangInfo(h), rw = S.d.transaksi.filter(t => t.RefTipe === 'hutang' && t.RefID === id);
   const baris = (k, v) => '<div class="kv"><span class="muted">' + k + '</span><b class="num">' + v + '</b></div>';
   openModal('<div class="modal-head"><span class="ico-box lg ' + (h.Jenis === 'Hutang' ? 'indigo' : 'sky') + '">' + ico(h.Jenis === 'Hutang' ? 'landmark' : 'users') + '</span><div class="grow"><h2>' + esc(h.Nama) + '</h2><p>' + esc(h.Pihak || h.Jenis) + '</p></div><button class="btn btn-ghost btn-icon sm" data-act="modal-tutup" aria-label="Tutup">' + ico('x', 'sm') + '</button></div><div class="modal-body"><div class="progress indigo"><i style="width:' + i.persen + '%"></i></div><div>' +
-    baris('Total pokok', rp(h.Total)) + baris('Sudah dibayar', rp(i.dibayar)) + baris('Sisa', rp(i.sisa)) + (h.Tenor ? baris('Cicilan', 'ke-' + Math.min(i.ke, h.Tenor) + ' dari ' + h.Tenor) : '') + baris('Jatuh tempo', h.JatuhTempo ? fmtTgl(h.JatuhTempo) : '—') + '</div>' +
+    baris('Tanggal ' + (h.Jenis === 'Hutang' ? 'hutang' : 'piutang'), h.TanggalHutang ? fmtTgl(h.TanggalHutang) : '—') + baris('Total pokok', rp(h.Total)) + baris('Sudah dibayar', rp(i.dibayar)) + baris('Sisa', rp(i.sisa)) + (h.Tenor ? baris('Cicilan', 'ke-' + Math.min(i.ke, h.Tenor) + ' dari ' + h.Tenor) : '') + baris('Jatuh tempo', h.JatuhTempo ? fmtTgl(h.JatuhTempo) : '—') + '</div>' +
     '<h3 style="font-size:15px">Riwayat pembayaran</h3>' + (rw.length ? '<div class="trx-list">' + rw.map(t => '<div class="trx">' + trxBox(t) + '<div class="t-main"><b class="trunc">' + esc(t.Keterangan || t.Kategori) + '</b><span>' + esc(namaDompet(t.DompetID)) + ' · ' + badgeOleh(t.Oleh) + '</span></div><div class="t-amt">' + trxNominal(t) + '<small>' + fmtTgl(t.Tanggal) + '</small></div></div>').join('') + '</div>' : '<div class="empty small">Belum ada pembayaran tercatat di aplikasi.</div>') + '</div>' +
     '<div class="modal-foot"><button class="btn btn-ghost" data-act="modal-tutup">Tutup</button>' + (i.lunas ? '' : '<button class="btn btn-primary" data-act="hutang-bayar" data-id="' + esc(id) + '">' + ico('check') + 'Bayar</button>') + '</div>', { cls: 'wide', label: 'Detail hutang' });
 }
