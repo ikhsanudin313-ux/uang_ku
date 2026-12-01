@@ -1,4 +1,3 @@
-
 /* ============================================================
    UANG KU — Stylesheet (token dari DESIGN.md "Harmonious Family Wealth")
    Mobile-first · terang/gelap via [data-theme] · hormati reduced-motion
@@ -332,3 +331,7 @@ a { color: var(--secondary-ink); }
 .side-foot { flex-wrap: wrap; }
 .btn.sm-full { width: 100%; justify-content: center; }
 @supports (padding: env(safe-area-inset-top)) { .topbar { padding-top: env(safe-area-inset-top); height: calc(var(--topbar-h) + env(safe-area-inset-top)); } .bottomnav { padding-bottom: env(safe-area-inset-bottom); } }
+
+/* Kolom aksi (ubah/hapus) selalu terlihat di tabel transaksi, walau tabel digeser */
+#trxList table th:last-child, #trxList table td:last-child { position: sticky; right: 0; background: var(--card); box-shadow: -8px 0 8px -8px rgba(15,23,42,.12); }
+#trxList table td:last-child .btn { min-width: 36px; min-height: 36px; }

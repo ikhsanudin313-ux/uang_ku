@@ -131,7 +131,8 @@ const S = {
 };
 const HALAMAN = ['dashboard', 'transaksi', 'tabungan', 'hutang', 'target', 'laporan', 'pengaturan'];
 const isAdmin = () => !!(S.user && S.user.Peran === 'Admin');
-const bolehUbah = t => !t._arsip && (isAdmin() || (S.user && String(t.DibuatOleh).toLowerCase() === S.user.Email));
+/* Hanya pencatat transaksi yang boleh mengubah/menghapus (suami → catatan suami, istri → catatan istri). Bulan arsip hanya dibaca. */
+const bolehUbah = t => !t._arsip && !!S.user && String(t.DibuatOleh || '').toLowerCase() === S.user.Email;
 
 /* ── Cache lokal (stale-while-revalidate → UI muncul instan saat dibuka) ── */
 const CACHE_KEY = 'uangku_cache_v1';
